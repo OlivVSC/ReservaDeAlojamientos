@@ -214,3 +214,37 @@ class Mensaje(models.Model):
     """RF-18: Mensajería interna vinculada a una reserva o consulta"""
     reserva = models.ForeignKey(Reserva, on_delete=models.CASCADE, related_name='mensajes', null=True, blank=True)
     alojamiento = models.ForeignKey(Alojamiento, on_delete=models.CASCADE, related_name='consultas')
+
+class Resena(models.Model):
+    reserva = models.ForeignKey(Reserva, on_delete=models.CASCADE, related_name='resenas')
+    autor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='resenas_escritas')
+    destinatario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='resenas_recibidas')
+    
+    calificacion_general = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    limpieza = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], default=5)
+    comunicacion = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], default=5)
+    ubicacion = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)], default=5)
+    
+    comentario = models.TextField()
+    publicada = models.BooleanField(default=False)
+    creada_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('reserva', 'autor')
+
+    def __str__(self):
+        return f"Reseña de {self.autor.username} ({self.calificacion_general}★)"
+    
+class Notificacion(models.Model):
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notificaciones')
+    titulo = models.CharField(max_length=120)
+    mensaje = models.TextField()
+    enlace = models.CharField(max_length=255, blank=True, null=True)
+    leida = models.BooleanField(default=False)
+    creada_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-creada_en']
+
+    def __str__(self):
+        return f"Notificación para {self.usuario.username}: {self.titulo}"
